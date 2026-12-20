@@ -1,0 +1,104 @@
+{
+  "manifestVersion": 2,
+  "id": "nx-runner",
+  "name": "Nx Runner",
+  "version": "0.1.0",
+  "description": "Run any Nx target of the focused workspace from the Orca sidebar. Each run starts in its own Orca terminal, with favourites, recent runs and a project:target filter. A Generate tab runs an Nx generator after a dry run.",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "The Nx Runner panel beside an Orca terminal that runs nx demo-api:build, with the demo-api project open and its build, typecheck and build-deps targets listed"
+  },
+  "screenshots": [
+    {
+      "path": "assets/shot-run.png",
+      "alt": "The Nx panel with the demo-api project open, a Run button on each target and a favourite starred at the top",
+      "caption": "Run a target in its own terminal"
+    },
+    {
+      "path": "assets/shot-filter.png",
+      "alt": "The Nx panel filter with web:ty typed and @demo/web:typecheck selected as the top match",
+      "caption": "Type project:target and press Enter"
+    },
+    {
+      "path": "assets/shot-settings.png",
+      "alt": "The Nx Runner Settings tab with the runner, terminal shell, recent limit, discovery timeout and the switch for this project",
+      "caption": "Turn it on per project"
+    }
+  ],
+  "repository": "https://github.com/flumpiey/nx-runner-for-orca",
+  "engines": { "orca": ">=1.4.259" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "dist/worker.mjs",
+  "contributes": {
+    "events": [{ "on": "workspace.changed" }, { "on": "workspace.removed" }],
+    "panels": [
+      {
+        "id": "nx",
+        "title": "Nx",
+        "icon": "zap",
+        "entry": "dist/panel.html",
+        "ui": "html"
+      }
+    ],
+    "commands": [
+      { "id": "nx.rerunLast", "title": "Nx Runner: Rerun last task", "when": "workspace" },
+      { "id": "nx.refresh", "title": "Nx Runner: Refresh projects", "when": "workspace" }
+    ],
+    "settings": [
+      {
+        "key": "runner",
+        "title": "Runner",
+        "type": "string",
+        "enum": ["auto", "pnpm", "yarn", "bun", "npm"],
+        "default": "auto"
+      },
+      {
+        "key": "shell",
+        "title": "Terminal shell",
+        "type": "string",
+        "enum": ["auto", "powershell", "posix", "cmd"],
+        "default": "auto"
+      },
+      { "key": "reuseTerminal", "title": "Reuse terminal", "type": "boolean", "default": true },
+      {
+        "key": "recentLimit",
+        "title": "Recent limit",
+        "type": "integer",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "key": "discoveryTimeoutSec",
+        "title": "Discovery timeout (seconds)",
+        "type": "integer",
+        "default": 60,
+        "minimum": 10,
+        "maximum": 300
+      },
+      {
+        "key": "accentColour",
+        "title": "Accent colour",
+        "type": "string",
+        "enum": ["nx", "navy", "blue", "green", "amber", "red", "purple", "grey", "custom"],
+        "default": "nx"
+      },
+      {
+        "key": "accentHex",
+        "title": "Custom colour (#RRGGBB)",
+        "type": "string",
+        "maxLength": 7,
+        "default": "#0DA2E7"
+      }
+    ]
+  },
+  "capabilities": [
+    { "kind": "settings:own" },
+    { "kind": "storage:own" },
+    { "kind": "workspace:read" },
+    { "kind": "workspace:write" },
+    { "kind": "terminal:send" }
+  ]
+}

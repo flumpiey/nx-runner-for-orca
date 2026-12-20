@@ -1,0 +1,1429 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: the selectors that clash never match the same element */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0 8px;
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  font-family: var(--orca-font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* The footer sits at the bottom of the panel when the content is short. */
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#content {
+  flex: 1;
+}
+
+/* Nx accent: the only colour this panel owns. Light is 4.55:1 on white, dark is 5.29:1 on #262626. */
+:root {
+  color-scheme: light;
+  --nx-accent: var(--accent-light, #0a7db5);
+  --nx-accent-foreground: #fff;
+  accent-color: var(--nx-accent);
+  caret-color: var(--nx-accent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--orca-border) transparent;
+}
+
+:root.dark {
+  color-scheme: dark;
+  --nx-accent: var(--accent-dark, #0da2e7);
+  --nx-accent-foreground: #000;
+}
+
+::selection {
+  background: var(--nx-accent);
+  color: var(--nx-accent-foreground);
+}
+
+/* A display rule below must never bring back a hidden element. */
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: no later rule may show it */
+  display: none !important;
+}
+
+/* Only the tabs and the filter stay in view. Messages, the alert and the footer scroll with the page. */
+#top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -8px;
+  padding: 8px 8px 6px;
+  border-bottom: 1px solid var(--orca-border);
+  background: var(--orca-background);
+}
+
+/* While the panel connects, the top has nothing to separate. */
+#top:has(#tabs[hidden]):has(#filter[hidden]) {
+  border-bottom-color: transparent;
+}
+
+header {
+  position: relative;
+  display: flex;
+  gap: 4px;
+}
+
+/* On the Run tab the filter is hidden, and Refresh stays at the right. */
+#refresh {
+  margin-left: auto;
+}
+
+input,
+select,
+button {
+  min-height: 30px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+  font: inherit;
+  color: inherit;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 10px;
+  border-color: var(--orca-input);
+  background: var(--orca-background);
+}
+
+input::placeholder {
+  color: var(--orca-muted-foreground);
+}
+
+button {
+  flex: none;
+  min-width: 28px;
+  padding: 2px 10px;
+  background: var(--orca-secondary);
+  color: var(--orca-secondary-foreground);
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--orca-accent);
+  color: var(--orca-accent-foreground);
+}
+
+button[aria-disabled="true"] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 1px;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon.run {
+  fill: currentColor;
+}
+
+/* Row actions are quiet until the row has the pointer or the focus. */
+button.run,
+button.star {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  /* 2px at rest too, so that selecting a row moves nothing. */
+  border: 2px solid transparent;
+  background: transparent;
+}
+
+button.run {
+  background: var(--orca-muted);
+  color: var(--nx-accent);
+}
+
+button.star {
+  color: var(--orca-muted-foreground);
+}
+
+button.star[aria-pressed="true"] {
+  color: var(--nx-accent);
+}
+
+button.star[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+button.run.primary,
+button.run.started,
+button.primary,
+.row:hover button.run,
+.row:focus-within button.run {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+  color: var(--nx-accent-foreground);
+}
+
+button.run:hover:not([aria-disabled="true"]),
+button.primary:hover {
+  background: color-mix(in srgb, var(--nx-accent) 85%, var(--orca-foreground));
+  color: var(--nx-accent-foreground);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  margin: 0 -4px;
+  padding: 3px 4px;
+  border-radius: var(--orca-radius);
+}
+
+.row:hover {
+  background: var(--orca-accent);
+  color: var(--orca-accent-foreground);
+}
+
+.row:hover .muted {
+  color: inherit;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+}
+
+.name small {
+  display: block;
+}
+
+.name > span:first-child:not(.label),
+.name code,
+.project-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name,
+.project-name,
+.label,
+code {
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+}
+
+.name small {
+  font-family: var(--orca-font-sans);
+}
+
+.name code {
+  margin-top: 1px;
+  color: var(--orca-muted-foreground);
+  font-size: 11px;
+}
+
+/* A label inside a name keeps the name's size, not a smaller step of it. */
+.name > span:first-child {
+  font-weight: 600;
+}
+
+.row:hover .name code {
+  color: inherit;
+}
+
+/* project:target. The project gives way first. */
+.label {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.label .project {
+  flex: 0 100 auto;
+  min-width: 3ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.label .colon {
+  color: var(--nx-accent);
+}
+
+.label .target {
+  flex: 0 0 auto;
+  max-width: calc(100% - 4ch);
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 20px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+h2 .badge,
+h2 > .muted {
+  margin-left: auto;
+}
+
+h2 span {
+  color: var(--orca-muted-foreground);
+  font-weight: normal;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Targets sit one step right of the project name, configurations one step further. */
+.targets,
+.targets + .muted {
+  padding-left: 18px;
+}
+
+/* An indent guide ties the targets to their project. */
+.targets {
+  margin-left: 9px;
+  border-left: 1px solid var(--orca-border);
+}
+
+.configs {
+  padding-left: 12px;
+}
+
+p {
+  margin: 4px 0;
+}
+
+/* A remote error holds paths and codes with no space to break at. */
+[role="alert"] {
+  overflow-wrap: anywhere;
+}
+
+#message:empty,
+#alert:empty {
+  margin: 0;
+}
+
+#workspace {
+  overflow: hidden;
+  margin: 8px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--orca-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error {
+  color: var(--orca-destructive);
+}
+
+.muted {
+  color: var(--orca-muted-foreground);
+}
+
+.badge {
+  padding: 1px 7px;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+  font-family: var(--orca-font-sans);
+  font-size: 11px;
+  font-weight: normal;
+}
+
+button.toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 2px;
+  border-color: transparent;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+button.toggle .project-name {
+  min-width: 0;
+}
+
+.icon.chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--orca-muted-foreground);
+}
+
+button.toggle[aria-expanded="true"] {
+  font-weight: 600;
+}
+
+button.toggle[aria-expanded="true"] .chevron {
+  color: var(--nx-accent);
+  transform: rotate(90deg);
+}
+
+button.link {
+  border-color: transparent;
+  background: transparent;
+  color: var(--orca-muted-foreground);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+#matches {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 40vh;
+  margin-top: 4px;
+  padding: 4px;
+  background: var(--orca-background);
+  overflow-y: auto;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+}
+
+[role="option"] {
+  padding: 6px 8px;
+  border-radius: var(--orca-radius);
+  cursor: pointer;
+}
+
+[role="option"]:hover,
+[role="option"][aria-selected="true"] {
+  background: var(--orca-accent);
+  color: var(--orca-accent-foreground);
+}
+
+/* The background alone is lost in forced colours. */
+[role="option"][aria-selected="true"] {
+  outline: 1px solid var(--nx-accent);
+  outline-offset: -1px;
+}
+
+.skeleton span {
+  display: block;
+  height: 12px;
+  margin: 12px 0;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.skeleton span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.skeleton span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.skeleton span:nth-child(4) {
+  animation-delay: 0.45s;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* A loading state: a ring that turns, and the words that say what waits. */
+.loading > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.spinner {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--orca-border);
+  border-top-color: var(--nx-accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion keeps the words and the ring, and stills both. The ring stays a ring. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton span,
+  .spinner {
+    animation: none;
+  }
+
+  details.option > summary .chevron {
+    transition: none;
+  }
+}
+
+.skeleton span:nth-child(even) {
+  width: 65%;
+}
+
+pre {
+  max-height: 200px;
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+footer {
+  margin: 16px -8px 0;
+  padding: 8px;
+  border-top: 1px solid var(--orca-border);
+  background: var(--orca-background);
+}
+
+footer button {
+  width: 100%;
+  border-color: var(--orca-border);
+  background: transparent;
+  color: var(--orca-muted-foreground);
+}
+
+footer .keys {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+footer button.armed {
+  border-color: var(--orca-destructive);
+  color: var(--orca-destructive);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+}
+
+.tabs button {
+  /* Five labels do not fit one narrow row: a tab moves down rather than break its word. */
+  flex: 1 0 auto;
+  padding: 0 6px;
+  white-space: nowrap;
+  min-height: 26px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--orca-muted-foreground);
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--orca-border);
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  font-weight: 600;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--orca-border);
+}
+
+.setting .title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-weight: 600;
+}
+
+.setting .title span {
+  font-weight: normal;
+}
+
+.setting p {
+  grid-column: 1 / -1;
+}
+
+/* A switch. It stays a native checkbox for the keyboard and screen readers. */
+input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 36px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--orca-muted);
+  cursor: pointer;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--orca-muted-foreground);
+}
+
+input[type="checkbox"]:checked {
+  border-color: var(--nx-accent);
+  background: var(--nx-accent);
+}
+
+input[type="checkbox"]:checked::before {
+  left: 18px;
+  background: var(--nx-accent-foreground);
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: auto;
+    width: 20px;
+  }
+
+  input[type="checkbox"]::before {
+    content: none;
+  }
+}
+
+[aria-invalid="true"] {
+  border-color: var(--orca-destructive);
+}
+
+.hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  text-wrap: pretty;
+}
+
+.hint span {
+  display: block;
+}
+
+.hint span + span {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.workspace-switch {
+  padding-bottom: 12px;
+}
+
+.workspace-switch h2 {
+  margin-top: 16px;
+}
+
+.workspace-switch button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* A message that stands for the whole view or list. */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 24px 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+#content > .state:only-child {
+  min-height: 55vh;
+}
+
+.state p {
+  max-width: 34ch;
+  margin: 0;
+}
+
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+  color: var(--orca-muted-foreground);
+}
+
+.state-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.state-title {
+  font-weight: 600;
+}
+
+.state button {
+  margin-top: 8px;
+}
+
+/* One segmented row, in the same shape as the tabs. It wraps in a narrow sidebar. */
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 3px;
+  border: 1px solid transparent;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+}
+
+.choices label {
+  position: relative;
+  flex: 1 0 auto;
+  cursor: pointer;
+}
+
+/* The radio covers its segment unseen, so clicks and the keyboard stay native. */
+.choices input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choices span {
+  display: block;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--orca-radius);
+  color: var(--orca-muted-foreground);
+  text-align: center;
+}
+
+.choices input:checked + span {
+  border-color: var(--nx-accent);
+  background: var(--orca-background);
+  color: var(--orca-foreground);
+  font-weight: 600;
+}
+
+.choices input:focus-visible + span {
+  outline: 2px solid var(--nx-accent);
+  outline-offset: 1px;
+}
+
+.setting > button.link {
+  grid-column: 1 / -1;
+  justify-self: start;
+  min-height: 0;
+  margin-top: 4px;
+  padding: 0;
+  color: var(--nx-accent);
+}
+
+/* The help of a setting: one press away, so the label and the control stay in view. */
+.setting > details.about {
+  grid-column: 1 / -1;
+}
+
+details.about > summary {
+  min-height: 0;
+  margin-top: 4px;
+  color: var(--orca-muted-foreground);
+  font-weight: normal;
+}
+
+.setting .stepper {
+  width: 132px;
+}
+
+/* A press that waits for its second press shows the risk. */
+button.armed {
+  border-color: var(--orca-destructive);
+  color: var(--orca-destructive);
+}
+
+.reset-all {
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* A rule between Favourites, Recent and Projects. */
+#content > h2 ~ h2 {
+  margin: 12px -8px 6px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--orca-border);
+}
+
+h2 > .icon {
+  color: var(--orca-muted-foreground);
+}
+
+/* Nothing to reset is not a wait. */
+.reset-all[aria-disabled="true"] {
+  cursor: default;
+}
+
+.colour {
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
+  margin-top: 8px;
+}
+
+input[type="color"] {
+  flex: none;
+  width: 40px;
+  padding: 4px;
+  background: var(--orca-background);
+  cursor: pointer;
+}
+
+.colour input[type="text"] {
+  font-family: var(--orca-font-mono);
+}
+
+.setting select {
+  padding: 2px 8px;
+  background: var(--orca-background);
+}
+
+/* Run tab: one column of labelled groups. */
+fieldset {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend,
+.field .legend,
+.field label {
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hidden-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.field select {
+  background: var(--orca-background);
+}
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  cursor: pointer;
+}
+
+#content > .pick {
+  margin-top: 12px;
+}
+
+.pick span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A long list of names scrolls inside its own box. */
+.picks {
+  max-height: 172px;
+  margin-top: 4px;
+  padding: 2px 6px;
+  overflow-y: auto;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+}
+
+/* Names to tick are a list, not switches. */
+.picks input[type="checkbox"],
+.pick.plain input[type="checkbox"] {
+  appearance: auto;
+  width: 14px;
+  height: 14px;
+  min-height: 14px;
+  border-radius: 0;
+}
+
+.picks input[type="checkbox"]::before,
+.pick.plain input[type="checkbox"]::before {
+  content: none;
+}
+
+button[data-key="run send"] {
+  width: 100%;
+}
+
+/* Disabled until there is a command: nothing is in progress. */
+button[data-key="run send"][aria-disabled="true"] {
+  cursor: default;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--orca-destructive);
+}
+
+/* A long list of targets or projects scrolls under the command and its buttons. */
+.run-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 -8px;
+  padding: 0 8px 8px;
+  border-top: 1px solid var(--orca-border);
+  background: var(--orca-background);
+}
+
+.run-bar h2 {
+  margin-bottom: 0;
+}
+
+.run-bar pre {
+  max-height: 22vh;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.run-extra {
+  display: flex;
+  gap: 6px;
+}
+
+.run-extra button {
+  flex: 1;
+}
+
+/* A number box with a minus and a plus: one control height, the arrow keys step it too. */
+.stepper {
+  display: flex;
+  gap: 4px;
+}
+
+.stepper input {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  padding: 0;
+}
+
+/* A closed group of options. The summary is as high as a control and shows the focus ring. */
+details.more > summary {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* An optional setting of the Generate tab: a bordered row with a chevron, the name, and the value. */
+details.option {
+  margin-top: 4px;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+}
+
+details.option > summary {
+  gap: 8px;
+  min-height: 36px;
+  margin-top: 0;
+  padding: 0 8px;
+  font-weight: normal;
+  list-style: none;
+}
+
+details.option > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.option > summary:hover {
+  background: var(--orca-muted);
+}
+
+details.option > summary .name {
+  flex: 1;
+  min-width: 0;
+}
+
+details.option > summary .muted {
+  min-width: 0;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+details.option > summary .chevron {
+  transition: transform 0.15s ease-out;
+}
+
+details.option[open] {
+  border-color: var(--nx-accent);
+}
+
+details.option[open] > summary .chevron {
+  color: var(--nx-accent);
+  transform: rotate(90deg);
+}
+
+details.option > :not(summary) {
+  margin-right: 8px;
+  margin-left: 8px;
+}
+
+details.option > :last-child {
+  margin-bottom: 8px;
+}
+
+/* The help of a tab: a "?" and one word, closed until the user wants it. */
+details.help > summary {
+  gap: 6px;
+  margin-top: 0;
+  color: var(--orca-muted-foreground);
+  font-weight: normal;
+}
+
+details.help > p {
+  margin: 4px 0 0;
+  font-size: 12px;
+}
+
+/* The chips of excluded projects: one press includes the project again. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 8px;
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+}
+
+.chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The favourite button names itself and shows its state: the star fills while it is pressed. */
+button.fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button.fav[aria-pressed="true"] {
+  border-color: var(--nx-accent);
+  color: var(--nx-accent);
+}
+
+button.fav[aria-pressed="true"] .icon {
+  fill: currentColor;
+}
+
+/* The Generate tab: the same 30 px controls and 12 px text as the Run and Settings tabs. */
+.gen input[type="text"],
+.gen select {
+  padding: 2px 8px;
+}
+
+.gen small {
+  font-size: 12px;
+}
+
+.gen button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.gen-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-top: 12px;
+}
+
+.gen-head h2 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Focused by script after Back and Next, to be read out; it is not a control. */
+.gen-head h2:focus {
+  outline: none;
+}
+
+/* One segment for each step: done steps and the current one are filled, so that the row reads at a glance. */
+.gen-progress {
+  display: flex;
+  flex: 1 0 100%;
+  gap: 4px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.gen-progress-step {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--orca-radius);
+  background: var(--orca-muted);
+}
+
+.gen-progress-step[data-done],
+.gen-progress-step[aria-current] {
+  background: var(--nx-accent);
+}
+
+/* The current step also has a taller bar, so that colour is not the only mark. */
+.gen-progress-step[aria-current] {
+  height: 6px;
+  margin-top: -1px;
+}
+
+@media (forced-colors: active) {
+  .gen-progress-step {
+    border: 1px solid;
+  }
+}
+
+/* The generators that match the box, under it. */
+.gen-options {
+  max-height: 40vh;
+  margin-top: 4px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+  background: var(--orca-background);
+}
+
+.gen-options [role="option"] {
+  font-family: var(--orca-font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gen h3 {
+  margin: 12px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gen-path {
+  margin: 6px 0 0;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.gen-summary {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.gen-summary dt {
+  color: var(--orca-muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.gen-summary dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.gen-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+}
+
+.gen-nav button {
+  flex: 1 1 96px;
+}
+
+.gen-reason {
+  margin: 6px 0 0;
+  font-size: 12px;
+}
+
+.gen-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.gen-actions .muted {
+  font-size: 12px;
+}
+
+.gen-changes {
+  max-height: 240px;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+}
+
+.gen-changes li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 28px;
+  padding: 4px 6px;
+}
+
+/* The word is the mark, so colour is never the only one. */
+.gen-changes .kind {
+  flex: none;
+  min-width: 56px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gen-changes code {
+  min-width: 0;
+}
+
+/* Graph tab (spec 006). Only the drawing scrolls sideways. */
+.graph-group input,
+.graph-group select {
+  width: 100%;
+  min-width: 0;
+}
+
+.graph-group input {
+  padding: 0 8px;
+  background: var(--orca-background);
+}
+
+.graph-group > button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.graph-line {
+  margin: 8px 0 0;
+}
+
+.graph-line:empty,
+#graph-error:empty,
+#graph-affected-error:empty {
+  margin: 0;
+}
+
+.graph-zoom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+
+.graph-zoom button[aria-pressed="true"] {
+  border-color: var(--nx-accent);
+}
+
+.graph-zoom button[aria-disabled="true"],
+.graph-group > button[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+.graph-scroll {
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--orca-border);
+  border-radius: var(--orca-radius);
+}
+
+.graph-scroll svg {
+  display: block;
+  font-family: var(--orca-font-mono);
+  font-size: 13px;
+}
+
+.graph-scroll .node {
+  cursor: pointer;
+}
+
+.graph-scroll rect {
+  fill: var(--orca-background);
+  stroke: var(--orca-border);
+}
+
+/* The fill only, so that the affected, selected and path strokes stay. */
+.graph-scroll .node:hover rect:not(.outline) {
+  fill: var(--orca-accent);
+}
+
+.graph-scroll text {
+  fill: var(--orca-foreground);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.graph-scroll .tag {
+  font-family: var(--orca-font-sans);
+  font-size: 11px;
+}
+
+.graph-scroll .affected rect {
+  stroke: var(--orca-foreground);
+  stroke-dasharray: 4 3;
+}
+
+.graph-scroll .selected rect:not(.outline) {
+  stroke: var(--nx-accent);
+  stroke-width: 2;
+}
+
+.graph-scroll rect.outline {
+  fill: none;
+  stroke: var(--orca-foreground);
+  stroke-dasharray: none;
+}
+
+.graph-scroll .edge {
+  fill: none;
+  stroke: var(--orca-muted-foreground);
+}
+
+.graph-scroll .edge.on-path {
+  stroke: var(--orca-foreground);
+  stroke-width: 3;
+}
+
+.graph-scroll marker path {
+  fill: var(--orca-muted-foreground);
+}
+
+.graph-list {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-list > li {
+  border-top: 1px solid var(--orca-border);
+  padding: 4px 0;
+}
+
+.graph-list > li > p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.graph-list > li > .row > button {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-family: var(--orca-font-mono);
+  overflow-wrap: anywhere;
+  border-color: transparent;
+  background: transparent;
+}
+
+.graph-list > li > .row > button[aria-current] {
+  border-color: var(--nx-accent);
+}
+
+.graph-tag {
+  font-size: 11px;
+  font-weight: 600;
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nx</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="top">
+        <div id="tabs" class="tabs" role="tablist" aria-label="Nx Runner" hidden></div>
+        <header>
+          <input
+            id="filter"
+            type="search"
+            role="combobox"
+            aria-label="Filter projects and run a target"
+            aria-autocomplete="list"
+            aria-controls="matches"
+            aria-expanded="false"
+            placeholder="Filter"
+            title="Type to filter. Use the arrow keys and Enter to run a match."
+            autocomplete="off"
+            spellcheck="false"
+            hidden
+          />
+          <button type="button" id="refresh" title="Read projects, targets and branches again" hidden>
+            Refresh
+          </button>
+          <div id="matches" role="listbox" aria-label="Matching targets" hidden></div>
+        </header>
+      </div>
+      <p id="workspace" class="muted" hidden></p>
+      <p id="message" role="status"></p>
+      <p id="alert" class="error" role="alert"></p>
+      <div id="content">
+        <p class="muted">Connecting to Nx Runner...</p>
+        <div class="skeleton" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <footer id="footer" hidden>
+        <button
+          type="button"
+          id="close-terminals"
+          title="Close the terminals that Nx Runner opened"
+        >
+          Close Nx Runner terminals
+        </button>
+        <p class="muted keys">
+          Keys: Up and Down move between rows. Left and Right move between the Run and Favourite
+          buttons of a row. Press / to filter.
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>
