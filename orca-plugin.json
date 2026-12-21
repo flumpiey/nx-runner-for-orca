@@ -2,12 +2,12 @@
   "manifestVersion": 2,
   "id": "nx-runner",
   "name": "Nx Runner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Run Nx targets, run-many and affected from the Orca sidebar, each in its own terminal. Generate with a dry run first, see the project graph, and work in workspaces on a paired remote server.",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
-    "alt": "The Nx Runner panel beside an Orca terminal that runs nx demo-api:build, with the demo-api project open and its build, typecheck and build-deps targets listed"
+    "alt": "Nx Runner title and feature list beside the Run tab set up for nx affected and the Generate tab with a finished dry run"
   },
   "screenshots": [
     {
