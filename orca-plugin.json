@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "nx-runner",
   "name": "Nx Runner",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Run Nx targets, run-many and affected from the Orca sidebar, each in its own terminal. Generate with a dry run first, see the project graph, and work in workspaces on a paired remote server.",
   "icon": "assets/icon.png",
   "cover": {

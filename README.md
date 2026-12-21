@@ -1,238 +1,128 @@
+<p align="center"><img src="assets/banner.png" alt="Nx-Runner: Run Nx targets, generators and the graph in the Orca sidebar" width="100%"></p>
+
 # Nx Runner
 
-Nx Runner lists the projects and targets that your workspace's own Nx reports, in a panel in the Orca sidebar. Click Run, or type `project:target` and press Enter, and the target starts in a new Orca terminal titled with the task.
+[Orca catalog](https://orca.dev/plugins/flumpiey/nx-runner-for-orca) · [Issues](https://github.com/flumpiey/nx-runner-for-orca/issues)
 
-The panel keeps your favourites and the last 20 runs for each workspace. It follows the workspace you focus, so you never pick a repo twice.
+Run Nx targets from the Orca sidebar, each in its own terminal. The "Nx" panel lists the projects
+and targets that your workspace's own Nx reports, runs run-many and affected, runs generators with a
+dry run first and draws the project graph. It follows the workspace you focus. Not made by or
+affiliated with Nx or Nrwl.
 
-Nx Runner stays off in a project until you click "Enable Nx Runner here". An off project starts no Nx process.
+## Requirements
 
-Not made by or affiliated with Nx or Nrwl.
+- Orca 1.4.259 or newer, with plugins turned on (Settings, Plugins).
+- Nx 19 or later in the workspace. Tested on Nx 24.1.0; 19 to 24.0 are supported in principle but not verified.
+- A local workspace, or a workspace of a paired Orca server. SSH workspaces are not supported.
 
-It needs Nx 19 or later and a local workspace or a workspace of a paired Orca server (see
-Remote workspaces). It does not support SSH workspaces; there the Graph tab only says that the
-graph is for local workspaces.
-Tested on Nx 24.1.0; Nx 19 to 24.0 are supported in principle but not yet verified.
+## Install
 
-## Tabs
-
-The panel has five tabs.
-
-- Tasks: the projects and their targets, with Run, favourites, recent runs and the `project:target` filter.
-- Run: `nx run-many` and `nx affected` over several projects.
-- Generate: an Nx generator, with a dry run first. Local workspaces only.
-- Graph: the project dependency graph. Local workspaces only.
-- Settings: the settings, each with a reset, and the switch that turns Nx Runner on for the project.
-
-While Nx Runner is off for a project, every tab shows the off state and the switch. Nothing runs
-until you turn it on.
-
-## Install from the public mirror
-
-The mirror holds the built plugin, so it needs no build step.
+Install Nx Runner from the Orca plugin catalog (Settings, Plugins), or run:
 
 ```sh
-git clone https://github.com/flumpiey/nx-runner-for-orca.git
-orca plugin dev load nx-runner-for-orca
+orca plugin install flumpiey.nx-runner
 ```
 
-`orca plugin dev load` asks for approval. Read the approval note under "Install and develop" first.
-
-## Install and develop
+Orca lists what the plugin asks for. Read it before you approve. Then open the panel:
 
 ```sh
-pnpm install
-pnpm run build
-orca plugin dev load .
+orca plugin open flumpiey.nx-runner --panel nx
 ```
 
-`orca plugin dev load .` asks for approval. Approve only when the list is exactly the five
-capabilities `settings:own`, `storage:own`, `workspace:read`, `workspace:write` and
-`terminal:send`, plus the trusted worker. Orca describes `workspace:write` more broadly than the
-plugin uses it. The plugin uses it only to call `terminal.focus` (see Capabilities).
+## Use
 
-## What is new
+Nx Runner is off in each project until you click "Enable Nx Runner here". The switch covers every
+workspace (git worktree) of the project. An off project starts no Nx process.
 
-- Discovery loads all project targets with one Nx call. It no longer starts one Nx process for each project.
-- Nx Runner is off in each project until you click "Enable Nx Runner here". The switch covers every
-  workspace (git worktree) of the project. An off project
-  starts no Nx process and the commands answer that Nx Runner is off. The choice is stored for each
-  workspace. A workspace that you used before this version is off until you enable it.
-- A Settings tab next to the Tasks tab shows the settings, each with a reset, and the enable switch. Each edit is
-  checked, and a refused value keeps the old value and shows the real message.
-- The title of each terminal that a run opens starts with a lightning symbol and a space. The rest
-  of the title is `nx <project>:<target>`, as before. Rename the terminal by hand if you want. A
-  rerun with `reuseTerminal` on still closes it. The title of a generator terminal starts with a
-  sparkles symbol instead. Orca drops the title that a plugin gives a new terminal, so the plugin
-  sets it with `orca terminal rename`. If that fails, the run goes on and the shell names the tab.
-- The terminal that a run opens gets focus after a click, the Enter key in the filter box or a
-  palette command that runs a task. A failed focus never fails the run.
+The palette has "Nx Runner: Rerun last task" and "Nx Runner: Refresh projects". The panel action
+"Close Nx Runner terminals" closes every terminal that the plugin opened.
 
-Run the checks with `pnpm run verify:ci`. It runs lint, types, tests, the build and
-`orca plugin validate`.
+### Tasks
 
-## Run tab
+<img src="assets/shot-tasks.png" alt="The Tasks tab, with a recent run, two projects open and a Run button on each target" width="100%">
 
-The Run tab runs targets over more than one project, as `nx run-many` or `nx affected`.
+Click Run beside a target, or type `project:target` and press Enter. The target starts in a new Orca
+terminal titled with the task. The tab keeps favourites and recent runs for each workspace.
 
-1. Select one or more targets.
-2. For run-many, select the projects or "All projects". For affected, check the base and add a
-   head if you need one. The base is prefilled from `defaultBase` in `nx.json`, then
-   `affected.defaultBase`, then `main`.
-3. Optional: set the configuration, parallel, skip cache and exclude.
-4. Read the command preview, then click Run. The command opens in a new Orca terminal.
+### Run
 
-Multi runs show in Recent and can be starred into Favourites.
+<img src="assets/shot-run.png" alt="The Run tab, with Affected selected, four unchecked targets, main as the base and an empty command preview" width="100%">
 
-A base or head must start with a letter or a digit, use only letters, digits and `.`, `_`, `/`,
-`~` and `-`, and have at most 200 characters. `^` is refused, because some Windows runners drop
-it; for the first parent, use `main~1` in place of `main^`. With an empty head, Nx uses the
-`NX_HEAD` environment variable of the terminal when it is set, and says so in the terminal.
+Run targets over several projects with `nx run-many` or `nx affected`. Select the targets, then the
+projects or the base, read the command preview and click Run.
 
-## Generate tab
+- A base or head starts with a letter or digit and uses only letters, digits and `.`, `_`, `/`, `~`, `-` (200 characters at most). Use `main~1`, not `main^`.
+- A command is at most 7000 characters.
 
-The Generate tab runs an Nx generator. It lists the generators of the plugins that the workspace
-installs and of its local plugins, builds a form from the schema of the one you choose, and shows a
-dry run before it runs anything.
+### Generate
 
-1. Choose a generator and fill in the form. Required options are marked.
-2. Click Dry run. The worker runs `nx g <generator> --dry-run` and lists the files that it would
-   create, update or delete.
-3. Click Generate. The real run opens in a new Orca terminal. Generate stays disabled until a dry
-   run of the same options has shown. Any edit clears the dry run.
+<img src="assets/shot-generate.png" alt="The Generate tab, with the options and file list of a dry run and a Continue to Generate button" width="100%">
 
-A dry run runs the generator code, which can write outside the Nx tree. The panel says so beside
-the button. A free-text value that holds `"`, `%`, `^`, `!`, a trailing `\` or a control character
-is refused with "Character not supported". Options of type array or object do not show.
+Choose a generator, fill in the form and click Dry run to see the files it would create, update or
+delete. Generate stays disabled until a dry run of the same options has shown. The real run opens in
+a new terminal.
 
-Only one dry run runs at a time in a workspace. A dry run lists at most 200 changes and says "and N
-more" for the rest. If the worker restarts after a dry run, Generate is refused with "The options
-changed; run the dry run again". Run the dry run once more.
+- A dry run runs the generator code, which can write outside the Nx tree.
+- On Nx 19.8.15, `@nx/js:library` refuses `--dry-run`, so Generate stays disabled for it.
+- A free-text value with `"`, `%`, `^`, `!`, a trailing `\` or a control character is refused. Options of type array or object do not show.
+- Local workspaces only. The tab is hidden on a paired server.
 
-A generator run shows in Recent and can be starred into Favourites. Click one to fill the form and
-run its dry run. This never opens a terminal. "Nx Runner: Rerun last task" skips generator entries
-and never starts a generator. When the workspace is off, the Generate tab shows the off state.
+### Graph
 
-## Graph tab
+<img src="assets/shot-graph.png" alt="The project graph focused on one project, with an arrow to its dependency and controls for direction, depth and zoom" width="100%">
 
-The Graph tab draws the project dependencies of the workspace, from the same Nx read as the project
-list. It lists each drawn project with what it depends on and what uses it.
+See the project dependencies, focus one project, find a shortest path between two, highlight the
+affected projects and run a target from a node.
 
-- Focus a project to see its dependents, its dependencies or both, to a depth of 1 to 10 or with no
-  limit.
-- Pick two projects to see a shortest dependency path and its direction, or "No dependency path".
-- Click a node, or select a list row, to see its targets with the same Run buttons as on the Tasks
-  tab. Selecting never starts a task.
-- Click Highlight affected to mark the projects that `nx show projects --affected` gives for a base
-  and an optional head. With an empty head, the comparison is with the working tree. The highlight
-  clears when the base, the head or the project list changes.
-- Zoom runs from 25% to 200%, and the drawing box scrolls.
+- With more than 500 projects, nothing is drawn until you choose a focus that reaches 500 or fewer.
+- Graph data over 256 KiB shows an error and no partial graph.
+- Local workspaces only. The tab is hidden on a paired server.
 
-With more than 500 projects nothing is drawn until you choose a focus that reaches 500 or fewer.
-If Nx gave no dependency data, the tab says so and offers Refresh. An answer over 256 KiB shows an
-error and no partial graph.
+### Settings
 
-## Remote workspaces
+<img src="assets/shot-settings.png" alt="The Settings tab, with the runner, terminal shell, recent limit, discovery timeout and the switch for this project" width="100%">
 
-A workspace of a paired Orca server works through terminals on that server. The plugin starts the
-Orca CLI that ships with Orca, and only after you act. Opening the panel starts no CLI call.
-
-1. Open the Nx panel on the remote workspace and click "Enable Nx Runner here".
-2. Click Refresh. A discovery terminal opens on the server, reads `nx graph` and closes. It never
-   takes focus.
-3. Run a target, a run-many or an affected command. It opens in a new terminal on the server. The
-   panel says "Opened in `<title>` on the remote host" and does not focus it.
-
-The list is as old as the last Refresh, and the panel shows its age.
-
-Limits:
-
-- The server needs `node` on `PATH`, Linux or macOS, and bash or zsh. Windows remote hosts are not
-  supported.
-- The switch covers each workspace of the project on that server. The plugin finds the server from
-  the workspace id and refuses an id that no paired server, or more than one, holds.
-- Generate and Graph work for local workspaces only. A workspace of a paired server hides their tabs.
-- A large workspace answers with project names only. A click on a project or a target then opens a
-  second discovery terminal for that project.
-- Before the first Refresh, and after a failed one, you can type names. On Tasks, fill in "Run by
-  name". On Run, use "Other projects" and "Other targets", separated by spaces or commas. You can also
-  pick from the cached list. Each name must pass the name rule. A successful Refresh ends typed entry.
-- Typed names need a named runner: with `runner` on `auto`, set the runner in Settings.
-- A host that a Refresh refused (Windows, or a shell other than bash or zsh) takes no run and no typed name, in any
-  workspace of that server. The fields still show, and a run says why the host is refused.
-- Affected needs a base: the one in `nx.json`, or one that you type. In the fallback, type it.
-- Commands are always quoted for posix; the `shell` setting does not apply.
-- A project goes to the server as `-p 'name:[d]emo'`, which matches `demo` only. A bare `demo` that the
-  server lacks would run `demo-app`.
-- Discovery ends after `discoveryTimeoutSec` plus 15 seconds.
-- "Close Nx Runner terminals" also closes the recorded remote terminals of each project whose switch is on.
-
-## Commands
-
-| Command                     | Action                                                     |
-| --------------------------- | ---------------------------------------------------------- |
-| Nx Runner: Rerun last task  | Runs the newest single or multi run of the workspace again |
-| Nx Runner: Refresh projects | Runs project discovery again                               |
-
-The panel also has a "Close Nx Runner terminals" action. It closes every terminal that this
-plugin opened.
+Change each setting, reset it, or turn Nx Runner off for the project.
 
 ## Settings
 
-| Setting               | Values                               | Default | Use                                                                     |
-| --------------------- | ------------------------------------ | ------- | ----------------------------------------------------------------------- |
-| `runner`              | `auto`, `pnpm`, `yarn`, `bun`, `npm` | `auto`  | Package runner for the `nx` command. `auto` reads the lockfile.         |
-| `shell`               | `auto`, `powershell`, `posix`, `cmd` | `auto`  | Quoting rules for names that contain `@`.                               |
-| `reuseTerminal`       | true, false                          | true    | Close the terminal of the previous run of the same task before a rerun. |
-| `recentLimit`         | 0 to 100                             | 20      | Number of recent runs kept per workspace.                               |
-| `discoveryTimeoutSec` | 10 to 300                            | 60      | Time limit for one Nx discovery call.                                   |
-| `accentColour`        | `nx`, seven colour names, `custom`   | `nx`    | Accent colour of the panel.                                             |
-| `accentHex`           | `#RRGGBB`                            | #0DA2E7 | Used when `accentColour` is `custom`.                                   |
+Change them in the panel under Settings, or in Orca settings.
 
-With `auto`, the runner follows the lockfile in the workspace root: `pnpm-lock.yaml` gives
-`pnpm exec nx`, `yarn.lock` gives `yarn nx`, `bun.lock` or `bun.lockb` gives `bunx nx`, and
-`package-lock.json` or no lockfile gives `npx nx`.
+| Setting               | Default   | Range                                                                     | Meaning                                            |
+| --------------------- | --------- | ------------------------------------------------------------------------- | -------------------------------------------------- |
+| `runner`              | `auto`    | `auto`, `pnpm`, `yarn`, `bun`, `npm`                                      | Package runner for `nx`. `auto` reads the lockfile |
+| `shell`               | `auto`    | `auto`, `powershell`, `posix`, `cmd`                                      | Quoting rules of your local terminal               |
+| `reuseTerminal`       | on        | on, off                                                                   | A rerun closes the old terminal of the same task   |
+| `recentLimit`         | 20        | 0 to 100                                                                  | Recent runs kept per workspace                     |
+| `discoveryTimeoutSec` | 60        | 10 to 300                                                                 | Time limit in seconds for one Nx discovery         |
+| `accentColour`        | `nx`      | `nx`, `navy`, `blue`, `green`, `amber`, `red`, `purple`, `grey`, `custom` | Accent colour of the panel                         |
+| `accentHex`           | `#0DA2E7` | `#RRGGBB`                                                                 | The colour when `accentColour` is `custom`         |
 
-With `auto`, the shell is `powershell` for a local workspace on Windows and `posix` elsewhere.
-Set `shell` yourself when your terminal is not that shell. Set `cmd` for Command Prompt. Set
-`posix` for Git Bash or WSL.
+With `shell` on `auto`, a local Windows workspace uses PowerShell and others use posix. Set `posix`
+for Git Bash or WSL, and `cmd` for Command Prompt.
 
-## Capabilities
+## Access and remote workspaces
 
-| Capability        | Use                                                                                                                                                                    |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `settings:own`    | Read the settings above.                                                                                                                                               |
-| `storage:own`     | Keep the project cache, recent runs, favourites and terminal ids.                                                                                                      |
-| `workspace:read`  | Read the path of the focused workspace. List terminal ids and get notified when terminals close, to drop its own records.                                              |
-| `workspace:write` | Focus the terminal that a run opens. The plugin only calls `terminal.focus`. It opens, renames and hides no workspace and runs no built-in Orca command.               |
-| `terminal:send`   | Open and close terminals. The plugin only calls `terminal.create` and `terminal.close`. It never sends text to a terminal and never closes a terminal it did not open. |
+The plugin runs a trusted worker and asks for five capabilities.
 
-Remote workspaces add no capability. The trusted worker runs the Orca CLI for them, with a fixed
-list of commands: list environments and worktrees, and create, list, read, rename and close
-terminals. A create carries the command of the discovery or of your run.
+| Capability        | Use                                                                  |
+| ----------------- | -------------------------------------------------------------------- |
+| `settings:own`    | Read its settings                                                    |
+| `storage:own`     | Keep the project cache, recent runs, favourites and terminal ids     |
+| `workspace:read`  | Read the focused workspace path and terminal ids                     |
+| `workspace:write` | Only to focus the terminal that a run opens                          |
+| `terminal:send`   | Only to open and close its own terminals. It never sends text to one |
 
-## Nx workspaces
+Discovery runs your workspace's own Nx and its Nx plugins, which can write files. Nx writes its
+cache under `.nx/`.
 
-Nx writes its cache and workspace data under `.nx/`. A default Nx workspace already ignores
-`.nx/cache` and `.nx/workspace-data`.
+On a workspace of a paired Orca server, the worker runs the Orca CLI, only after you act. Enable Nx
+Runner there, click Refresh, then run targets in terminals on the server.
 
-After each discovery, the plugin runs `git status --porcelain --untracked-files=all -- .nx`. It
-shows the notice "Add .nx/ to .gitignore; Nx writes its cache there" only when git lists
-untracked files under `.nx/`. If you see the notice, ignore the paths that git lists. Discovery
-still runs and the projects still show.
+- The server needs Linux or macOS, bash or zsh, and `node` on `PATH`. Windows remote hosts are not supported.
+- The project list is as old as the last Refresh.
+- With `runner` on `auto`, typed project and target names are not accepted before a successful Refresh. Set the runner in Settings.
 
-## Known limits
+## Licence
 
-- A command is at most 7000 characters. Select fewer items if the panel refuses it.
-- Parallel is empty or a number from 1 to 64.
-- Each stored value is at most 256 KiB. The oldest multi runs in Recent drop first.
-- The plugin does not prevent writes by the workspace's own Nx plugins. A workspace plugin that
-  writes outside `.nx/` or outside git-ignored paths can change tracked or untracked files during
-  discovery.
-- On Nx 19.8.15, `@nx/js:library` refuses `--dry-run` ("This generator does not support
-  --dry-run"). The dry run then fails with that message, and Generate stays disabled for that
-  generator. Nx 24.1.0 runs this dry run. Other generators on 19.8.15 were not
-  tested.
-- A run opens a terminal and then records its id. If Orca stops the worker between those two
-  steps, the terminal stays open and unrecorded. The plugin does not close it. Close it by hand.
-- On Windows, when the plugin's worker is killed, a long-running process that a workspace Nx plugin
-  started through a shell can survive. The timeout and the watchdog leave nothing behind.
+[MIT](LICENSE)
