@@ -2,8 +2,8 @@
   "manifestVersion": 2,
   "id": "nx-runner",
   "name": "Nx Runner",
-  "version": "0.1.0",
-  "description": "Run any Nx target of the focused workspace from the Orca sidebar. Each run starts in its own Orca terminal, with favourites, recent runs and a project:target filter. A Generate tab runs an Nx generator after a dry run.",
+  "version": "0.1.1",
+  "description": "Run Nx targets, run-many and affected from the Orca sidebar, each in its own terminal. Generate with a dry run first, see the project graph, and work in workspaces on a paired remote server.",
   "icon": "assets/icon.png",
   "cover": {
     "path": "assets/cover.png",
@@ -11,19 +11,29 @@
   },
   "screenshots": [
     {
-      "path": "assets/shot-run.png",
-      "alt": "The Nx panel with the demo-api project open, a Run button on each target and a favourite starred at the top",
-      "caption": "Run a target in its own terminal"
+      "path": "assets/shot-tasks.png",
+      "alt": "A slide titled Tasks beside the Nx Runner Tasks tab, with a recent run, the demo-web-e2e and shared-ui projects open and a Run button on each target",
+      "caption": "Projects, targets, recent and favourites"
     },
     {
-      "path": "assets/shot-filter.png",
-      "alt": "The Nx panel filter with web:ty typed and @demo/web:typecheck selected as the top match",
-      "caption": "Type project:target and press Enter"
+      "path": "assets/shot-run.png",
+      "alt": "A slide titled Run beside the Nx Runner Run tab, with Affected selected, four unchecked targets, main as the base and an empty command preview",
+      "caption": "Run many or affected, with a preview"
+    },
+    {
+      "path": "assets/shot-generate.png",
+      "alt": "A slide titled Generate beside the Nx Runner Generate tab, with the options and file list of an @nx/js:library dry run and a Continue to Generate button",
+      "caption": "Dry run first, then Generate"
+    },
+    {
+      "path": "assets/shot-graph.png",
+      "alt": "A slide titled Graph beside the Nx Runner project graph focused on @demo/web, with an arrow to shared-ui and controls for direction, depth and zoom",
+      "caption": "Focus a project and its dependencies"
     },
     {
       "path": "assets/shot-settings.png",
-      "alt": "The Nx Runner Settings tab with the runner, terminal shell, recent limit, discovery timeout and the switch for this project",
-      "caption": "Turn it on per project"
+      "alt": "A slide titled Settings beside the Nx Runner Settings tab, with the runner, terminal shell, recent limit, discovery timeout and the switch for this project",
+      "caption": "Runner, shell and the project switch"
     }
   ],
   "repository": "https://github.com/flumpiey/nx-runner-for-orca",
